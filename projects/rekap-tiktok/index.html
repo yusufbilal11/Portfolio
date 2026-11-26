@@ -143,10 +143,6 @@ html.lenis,html.lenis body{height:auto}
 .flow h3{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.03em}
 .flow p{font-size:15px;line-height:1.55;color:var(--muted)}
 @media (max-width:1100px){.flow{grid-template-columns:minmax(0,1fr);gap:16px}.flow li:not(:last-child)::after{top:auto;bottom:-16px;right:auto;left:42px;width:2px;height:16px}}
-.week{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px}
-.week div{display:flex;flex-direction:column;gap:6px;padding:22px 24px;border-radius:24px;background:var(--tint)}
-.week b{font-family:var(--display);font-size:20px;letter-spacing:-.02em}
-.week span{font-size:15px;line-height:1.55;color:#4E4E53}
 
 /* ---------- Challenges ---------- */
 .challenges{padding:var(--section) 0}
@@ -293,8 +289,8 @@ html.lenis,html.lenis body{height:auto}
           <figcaption><b>Weekly views</b><span>Views per brand by posting week, with brand and scale pickers.</span></figcaption>
         </figure>
         <figure class="wide rv">
-          <a class="shell" href="img/collect.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/collect.webp" alt="Collect view: pull type preset by weekday and the master Sheet source" width="1600" height="1000" loading="lazy"></a>
-          <figcaption><b>Collect</b><span>The pull type and period are preset by weekday, and Google Maps ratings follow automatically after the TikTok run.</span></figcaption>
+          <a class="shell" href="img/collect.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/collect.webp" alt="Collect view: choosing the pull type and period, and the master Sheet source" width="1600" height="1000" loading="lazy"></a>
+          <figcaption><b>Collect</b><span>Pick the pull type and period, and Google Maps ratings follow automatically after the TikTok run.</span></figcaption>
         </figure>
         <p class="gallery__note">All screenshots come from the public demo and use synthetic data. Tap any screenshot to open it full size. The interface is in Bahasa Indonesia, as used by the team.</p>
       </div>
@@ -311,11 +307,6 @@ html.lenis,html.lenis body{height:auto}
         <li><span class="flow__n">4</span><h3>Rate</h3><p>Google Maps ratings are fetched straight from place data in the background, with a fallback if that is refused.</p></li>
         <li><span class="flow__n">5</span><h3>Merge</h3><p>The dashboards combine every pull. A video seen in several pulls uses its latest numbers.</p></li>
       </ol>
-      <div class="week rv">
-        <div><b>Monday</b><span>Weekly store pull for the previous Sunday to Saturday.</span></div>
-        <div><b>Wednesday</b><span>Brand and competitor pull, on Wednesday to Tuesday weeks.</span></div>
-        <div><b>Thursday</b><span>Follow-up: stores that haven’t posted yet this week go to their tutors.</span></div>
-      </div>
     </div>
   </section>
 
@@ -343,7 +334,7 @@ html.lenis,html.lenis body{height:auto}
         <div><b>~1 min</b><span>for the brand and competitor pull</span></div>
       </div>
       <ul class="outcomes rv">
-        <li>Every Thursday, tutors get the list of stores that haven’t posted yet, so they can follow up before the week ends.</li>
+        <li>During the week, tutors get the list of stores that haven’t posted yet, so they can follow up before the week ends.</li>
         <li>The weekly report is one click away: Excel, Google Sheets or chart images, straight from the dashboard.</li>
         <li>About two weeks from the first trial to version 1.3.6, and it kept growing from real use: the Tutor view, Google Maps, weekly views by posting date and the engagement cards all came from running it week to week.</li>
       </ul>

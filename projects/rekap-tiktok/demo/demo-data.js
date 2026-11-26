@@ -99,11 +99,14 @@
   }
 
   const DEMO_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/CONTOH-DEMO/pub?output=csv';
+  // Akun utama (Bingxue) dibuat unggul di semua metrik: followers, jumlah video, views, engagement, ER
+  const MIX_MAIN = { c: [0.04, 0.07], s: [0.06, 0.1], v: [0.07, 0.11] };
+  const MIX_COMP = { c: [0.015, 0.04], s: [0.02, 0.05], v: [0.025, 0.06] };
   const BRANDS = [
-    { username: 'bingxue.demo', label: 'Bingxue', f0: 138500, g: 140, p: 6, med: 16000, er: [0.025, 0.06] },
-    { username: 'kompetitor.a', label: 'Kompetitor A', f0: 2380000, g: 3100, p: 12, med: 42000, er: [0.015, 0.045] },
-    { username: 'kompetitor.b', label: 'Kompetitor B', f0: 305000, g: 650, p: 7, med: 21000, er: [0.035, 0.08] },
-    { username: 'kompetitor.c', label: 'Kompetitor C', f0: 84000, g: 180, p: 5, med: 9000, er: [0.02, 0.06] },
+    { username: 'bingxue.demo', label: 'Bingxue', f0: 2450000, g: 4200, p: 12, med: 36000, er: [0.045, 0.065], mix: MIX_MAIN, viral: { p: 0.05, lo: 3, hi: 10 } },
+    { username: 'kompetitor.a', label: 'Kompetitor A', f0: 1380000, g: 1900, p: 8, med: 26000, er: [0.02, 0.038], mix: MIX_COMP, viral: { p: 0.02, lo: 2, hi: 5 } },
+    { username: 'kompetitor.b', label: 'Kompetitor B', f0: 312000, g: 600, p: 6, med: 17000, er: [0.025, 0.04], mix: MIX_COMP, viral: { p: 0.02, lo: 2, hi: 5 } },
+    { username: 'kompetitor.c', label: 'Kompetitor C', f0: 86000, g: 170, p: 5, med: 9000, er: [0.02, 0.038], mix: MIX_COMP, viral: { p: 0.02, lo: 2, hi: 5 } },
   ];
 
   /* ---------- Profil tiap toko ---------- */
@@ -134,6 +137,7 @@
 
   // Video satu akun dalam satu minggu (angka akhir; angka saat ditarik dihitung terpisah)
   function videosFor(key, weekStart, count, prof, captions, viral) {
+    const mix = prof.mix || { c: [0.015, 0.06], s: [0.02, 0.08], v: [0.025, 0.09] };
     const out = [];
     for (let j = 0; j < count; j++) {
       const r = rng('v|' + key + '|' + weekStart + '|' + j);
@@ -147,7 +151,7 @@
       out.push({
         id: '73' + String(createTime).padStart(10, '0') + String(Math.floor(r() * 1e7)).padStart(7, '0'),
         createTime, type: foto ? 'foto' : 'video', pinned: false,
-        views, likes, comments: Math.round(likes * between(r, 0.015, 0.06)), shares: Math.round(likes * between(r, 0.02, 0.08)), saves: Math.round(likes * between(r, 0.025, 0.09)),
+        views, likes, comments: Math.round(likes * between(r, mix.c[0], mix.c[1])), shares: Math.round(likes * between(r, mix.s[0], mix.s[1])), saves: Math.round(likes * between(r, mix.v[0], mix.v[1])),
         desc: pick(r, captions), duration: foto ? 0 : Math.round(between(r, 8, 48)),
       });
     }
@@ -262,13 +266,23 @@
     const brandAcc = R.parseBrands(brandsText);
     const bvids = new Map();
     const firstWed = monday + 2 * DAY - (WEEKS + 1) * 7 * DAY;
-    for (const b of BRANDS) {
-      const list = [];
-      for (let ws = firstWed; ws < NOW; ws += 7 * DAY) {
-        const n = poisson(rng('bn|' + b.username + '|' + ws), b.p * between(rng('bw|' + ws), 0.8, 1.2));
-        for (const v of videosFor(b.username, ws, n, b, BRAND_CAPTIONS, { p: 0.04, lo: 3, hi: 12 })) if (v.createTime < NOW) list.push(v);
-      }
-      bvids.set(b.username, list);
+    for (const b of BRANDS) bvids.set(b.username, []);
+    const scaleV = (v, f) => Object.assign({}, v, { views: Math.round(v.views * f), likes: Math.round(v.likes * f), comments: Math.round(v.comments * f), shares: Math.round(v.shares * f), saves: Math.round(v.saves * f) });
+    for (let ws = firstWed; ws < NOW; ws += 7 * DAY) {
+      const wk = between(rng('bw|' + ws), 0.85, 1.15);
+      const counts = BRANDS.map((b) => poisson(rng('bn|' + b.username + '|' + ws), b.p * wk));
+      // Bingxue selalu posting paling banyak minggu itu
+      const maxComp = Math.max(...counts.slice(1));
+      if (counts[0] <= maxComp) counts[0] = maxComp + 1 + Math.floor(rng('bx|' + ws)() * 3);
+      const lists = BRANDS.map((b, i) => videosFor(b.username, ws, counts[i], b, BRAND_CAPTIONS, b.viral));
+      // ...dan views-nya (angka saat ditarik Rabu berikutnya) minimal 1,6× kompetitor terbesar
+      const at = ws + 7 * DAY + 10 * HOUR + 300;
+      const sumObs = (l) => l.reduce((n, v) => n + observed(v, at).views, 0);
+      const mainV = sumObs(lists[0]);
+      const compV = Math.max(...lists.slice(1).map(sumObs));
+      const need = 1.6 * compV * between(rng('bxv|' + ws), 1, 1.35);
+      if (mainV > 0 && mainV < need) lists[0] = lists[0].map((v) => scaleV(v, need / mainV));
+      lists.forEach((l, i) => { for (const v of l) if (v.createTime < NOW) bvids.get(BRANDS[i].username).push(v); });
     }
     for (let k = WEEKS - 1; k >= 0; k--) {
       const W = monday + 2 * DAY - k * 7 * DAY;
