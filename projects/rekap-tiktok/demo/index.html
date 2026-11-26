@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekap Video TikTok (Demo)</title>
+  <meta name="description" content="Demo interaktif dashboard Rekap Video TikTok: monitoring posting TikTok 500+ toko, performa tutor, rating Google Maps, dan perbandingan brand. Semua data di demo ini simulasi.">
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="demo-bar" role="note">
+    <div class="demo-bar-in">
+      <span class="demo-tag">DEMO</span>
+      <p><b>Data simulasi.</b> <span class="demo-long">Nama toko, tutor, akun TikTok, kompetitor, dan semua angka di halaman ini buatan. Versi aslinya adalah Chrome extension yang dipakai tim Bingxue Indonesia untuk memantau 500+ toko.</span><span class="demo-short">Semua nama dan angka di sini buatan.</span></p>
+      <a id="demoBack" href="#" hidden>Kembali ke portfolio</a>
+    </div>
+  </div>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" width="36" height="36">
+        <div>
+          <h1>Rekap Video TikTok</h1>
+          <p>Bingxue Indonesia</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Halaman">
+        <a href="#toko" data-tab="toko">Toko Bingxue</a>
+        <a href="#tutor" data-tab="tutor">Tutor</a>
+        <a href="#maps" data-tab="maps">Google Maps</a>
+        <a href="#brand" data-tab="brand">Brand &amp; kompetitor</a>
+        <a href="#tarik" data-tab="tarik">Tarik data <span id="navRun" class="nav-dot" hidden></span></a>
+      </nav>
+      <span class="spacer"></span>
+      <div id="topActions" class="top-actions"></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-toko" class="view" hidden></section>
+    <section id="view-tutor" class="view" hidden></section>
+    <section id="view-maps" class="view" hidden></section>
+    <section id="view-brand" class="view" hidden></section>
+    <section id="view-tarik" class="view" hidden>
+      <p class="demo-note"><b>Versi demo:</b> halaman ini menunjukkan alur menarik data di extension aslinya (pilih jenis tarikan, periode, sumber Sheet master, riwayat). Tombol yang menarik data dari TikTok atau Google Maps tidak menjalankan apa pun di sini.</p>
+      <div id="runBox"></div>
+      <div class="cols">
+        <div class="col-main">
+          <div id="formBox"></div>
+          <div id="followupBox"></div>
+        </div>
+        <div class="col-side">
+          <div id="sourceBox"></div>
+          <div id="brandBox"></div>
+          <div id="backupBox"></div>
+        </div>
+      </div>
+      <div id="historyBox"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <input id="fileRestore" type="file" accept=".json,application/json" hidden>
+
+  <script>
+    // Isi dengan alamat halaman portfolio untuk menampilkan tombol "Kembali ke portfolio"
+    window.DEMO_BACK_URL = '../';
+    window.DEMO_VERSION = '1.3.6 (demo)';
+  </script>
+  <script src="lib.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="demo-shim.js"></script>
+  <script src="xlsx.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var a = document.getElementById('demoBack');
+      if (window.DEMO_BACK_URL) { a.href = window.DEMO_BACK_URL; a.hidden = false; }
+    })();
+  </script>
+</body>
+</html>

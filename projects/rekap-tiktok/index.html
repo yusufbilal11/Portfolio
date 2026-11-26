@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekap Video TikTok | Case study by Yusuf Bilal</title>
+<meta name="description" content="A Chrome extension Yusuf Bilal built to monitor TikTok posting across 500+ franchise stores, tutor performance, Google Maps ratings and competitors in one dashboard. Case study and live demo.">
+<meta name="theme-color" content="#F4F3EF">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Rekap Video TikTok | Case study by Yusuf Bilal">
+<meta property="og:description" content="Monitoring TikTok content for 500+ franchise stores in one dashboard. Case study and live demo with synthetic data.">
+<meta property="og:url" content="https://yusufbilal11.github.io/Portfolio/projects/rekap-tiktok/">
+<meta property="og:image" content="https://yusufbilal11.github.io/Portfolio/projects/rekap-tiktok/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232440FF'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' text-anchor='middle' fill='white'%3EYB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/dashboard-stores.webp">
+<style>
+/* ---------- Tokens (same as the homepage) ---------- */
+:root{
+  --bg:#F4F3EF; --surface:#FCFCFA; --tint:#E8E7E1;
+  --ink:#111112; --muted:#57575C;
+  --line:rgba(17,17,18,.12);
+  --accent:#2440FF;
+  --display:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --sans:'Geist',ui-sans-serif,system-ui,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,4vw,56px);
+  --section:clamp(88px,9vw,144px);
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,figure,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+section[id]{scroll-margin-top:96px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px}
+.skip:focus{top:16px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--pad)}
+.ic{fill:none;stroke:currentColor;stroke-width:18;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.label{font-size:13px;font-weight:600;color:var(--muted)}
+.dot{color:var(--accent)}
+.h2{font-family:var(--display);font-weight:800;font-size:clamp(52px,7vw,104px);line-height:.95;letter-spacing:-.055em}
+
+/* Lenis recommended CSS */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+
+/* ---------- Motion ---------- */
+.in{animation:rise 1.1s var(--ease-out) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,28px,0)}to{opacity:1;transform:none}}
+.js .rv{opacity:0;transform:translate3d(0,40px,0);transition:opacity .9s var(--ease-out),transform 1.1s var(--ease-out)}
+.js .rv.is-in{opacity:1;transform:none}
+
+/* ---------- Nav (sticky glass pill) ---------- */
+.nav-wrap{position:sticky;top:16px;z-index:10;margin:20px auto 0;padding:0 16px;display:flex;justify-content:center;pointer-events:none}
+.nav{pointer-events:auto;display:flex;gap:2px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;border-radius:999px;
+  background:rgba(244,243,239,.66);-webkit-backdrop-filter:blur(56px) saturate(180%);backdrop-filter:blur(56px) saturate(180%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(17,17,18,.07),0 18px 44px -22px rgba(40,40,60,.32)}
+.nav::-webkit-scrollbar{display:none}
+.nav a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;font-size:14px;white-space:nowrap;text-decoration:none;transition:background-color .5s var(--ease)}
+.nav a:hover{background:rgba(255,255,255,.7)}
+.nav .nav__demo{background:var(--ink);color:var(--bg)}
+.nav .nav__demo:hover{background:var(--accent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav{background:rgba(244,243,239,.94)}}
+@media (prefers-reduced-transparency:reduce){.nav{background:rgba(244,243,239,.97);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:14px;padding:6px 6px 6px 24px;border-radius:999px;min-height:52px;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;transition:transform .6s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn--dark{background:var(--ink);color:var(--bg)}
+.btn--light{background:var(--bg);color:var(--ink)}
+.btn__ic{width:40px;height:40px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;transition:transform .6s var(--ease)}
+.btn__ic--ink{background:var(--ink);color:var(--bg)}
+.btn:hover .btn__ic{transform:translate(3px,-2px) scale(1.05)}
+.link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+.link .ic{transition:transform .6s var(--ease)}
+.link:hover .ic{transform:translate(3px,-2px)}
+
+/* ---------- Shell (double bezel) ---------- */
+.shell{padding:8px;border-radius:28px;background:rgba(17,17,18,.04);box-shadow:inset 0 0 0 1px rgba(17,17,18,.06)}
+.shell img{border-radius:20px;box-shadow:0 1px 0 rgba(17,17,18,.04)}
+
+/* ---------- Hero ---------- */
+.hero{padding-top:clamp(40px,6vw,88px)}
+.hero__text{display:flex;flex-direction:column;gap:28px;max-width:980px}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(56px,8.4vw,128px);line-height:.9;letter-spacing:-.06em}
+.hero__lede{font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:var(--muted);max-width:640px;text-wrap:pretty}
+.hero__ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.hero__note{font-size:14px;color:var(--muted)}
+.showcase{position:relative;margin-top:clamp(48px,6vw,88px)}
+.showcase__phone{position:absolute;right:clamp(-8px,-1vw,0px);bottom:-48px;width:clamp(150px,17vw,240px);padding:6px;border-radius:34px;background:var(--ink);box-shadow:0 40px 80px -30px rgba(17,17,18,.45)}
+.showcase__phone img{border-radius:28px}
+.showcase figcaption{margin-top:20px;font-size:14px;color:var(--muted);max-width:60%}
+@media (max-width:760px){.showcase__phone{display:none}.showcase figcaption{max-width:none}}
+.facts{margin-top:clamp(72px,8vw,112px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:32px 48px;padding-top:32px;border-top:1px solid var(--line)}
+.facts div{display:flex;flex-direction:column;gap:8px}
+.facts p{font-size:16px;line-height:1.6}
+
+/* ---------- Problem (side heading) ---------- */
+.problem{padding:var(--section) 0 0}
+.problem .wrap{display:flex;flex-wrap:wrap;gap:40px clamp(40px,6vw,104px);align-items:flex-start}
+.problem .h2{flex:1 1 320px;max-width:420px;position:sticky;top:96px}
+.problem__body{flex:2 1 600px;min-width:0;display:flex;flex-direction:column;gap:32px}
+.lead{font-family:var(--display);font-weight:500;font-size:clamp(26px,2.5vw,38px);line-height:1.15;letter-spacing:-.03em;text-wrap:pretty}
+.needs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 40px}
+.needs li{padding:18px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.5}
+.body{font-size:17px;line-height:1.65;color:var(--muted);max-width:680px;text-wrap:pretty}
+@media (max-width:760px){.problem .h2{position:static}}
+
+/* ---------- Solution (gallery) ---------- */
+.solution{padding:var(--section) 0 0}
+.solution .h2{margin-bottom:28px}
+.solution .body{margin-bottom:clamp(40px,5vw,64px)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3vw,40px) 24px;align-items:start}
+.gallery figure{display:flex;flex-direction:column;gap:14px}
+.gallery .wide{grid-column:span 2}
+.gallery figcaption{display:flex;flex-direction:column;gap:4px;padding:0 8px;max-width:680px}
+.gallery figcaption b{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.gallery figcaption span{font-size:15px;line-height:1.55;color:var(--muted)}
+.gallery__note{grid-column:span 2;font-size:14px;color:var(--muted)}
+@media (max-width:760px){.gallery{grid-template-columns:minmax(0,1fr)}.gallery .wide,.gallery__note{grid-column:auto}}
+
+/* ---------- How it works (flow) ---------- */
+.how{padding:var(--section) 0 0}
+.how .h2{margin-bottom:clamp(40px,5vw,64px)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;counter-reset:step}
+.flow li{position:relative;display:flex;flex-direction:column;gap:12px;padding:26px 24px 28px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(17,17,18,.07),inset 0 1px 1px #fff}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:44px;right:-20px;width:20px;height:2px;background:var(--accent)}
+.flow__n{width:36px;height:36px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:14px;font-weight:600}
+.flow h3{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.03em}
+.flow p{font-size:15px;line-height:1.55;color:var(--muted)}
+@media (max-width:1100px){.flow{grid-template-columns:minmax(0,1fr);gap:16px}.flow li:not(:last-child)::after{top:auto;bottom:-16px;right:auto;left:42px;width:2px;height:16px}}
+.week{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px}
+.week div{display:flex;flex-direction:column;gap:6px;padding:22px 24px;border-radius:24px;background:var(--tint)}
+.week b{font-family:var(--display);font-size:20px;letter-spacing:-.02em}
+.week span{font-size:15px;line-height:1.55;color:#4E4E53}
+
+/* ---------- Challenges ---------- */
+.challenges{padding:var(--section) 0}
+.challenges .h2{margin-bottom:clamp(40px,5vw,64px);max-width:900px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:40px 64px}
+.grid2 div{display:flex;flex-direction:column;gap:10px;padding-top:24px;border-top:1px solid var(--line)}
+.grid2 h3{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.03em}
+.grid2 p{font-size:16px;line-height:1.65;color:var(--muted);text-wrap:pretty}
+
+/* ---------- Results (the one colour block) ---------- */
+.results{background:var(--accent);color:#fff;padding:var(--section) 0}
+.results .h2{margin-bottom:clamp(40px,5vw,64px)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:32px;padding-bottom:clamp(40px,5vw,64px);border-bottom:1px solid rgba(255,255,255,.22)}
+.nums div{display:flex;flex-direction:column;gap:10px}
+.nums b{font-family:var(--display);font-weight:700;font-size:clamp(52px,5vw,72px);line-height:.95;letter-spacing:-.05em;white-space:nowrap}
+.nums span{font-size:16px;line-height:1.5;color:rgba(255,255,255,.88)}
+.outcomes{margin-top:clamp(40px,5vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px 48px}
+.outcomes li{font-size:18px;line-height:1.6;color:rgba(255,255,255,.94);text-wrap:pretty}
+
+/* ---------- Ethics + end ---------- */
+.ethics{padding:var(--section) 0 0}
+.ethics__card{display:flex;flex-direction:column;gap:12px;max-width:860px;padding:clamp(28px,3vw,40px);border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(17,17,18,.07)}
+.ethics__card h2{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.03em}
+.ethics__card p{font-size:16px;line-height:1.65;color:var(--muted)}
+.end{padding:var(--section) 0 clamp(48px,6vw,80px)}
+.end .wrap{display:flex;flex-direction:column;gap:32px}
+.end__ctas{display:flex;flex-wrap:wrap;gap:12px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.foot a{text-decoration:none}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .in{animation:none}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .btn,.btn__ic,.nav a,.link .ic{transition:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 256 256"><line x1="64" y1="192" x2="192" y2="64"/><polyline points="88 64 192 64 192 168"/></symbol>
+  <symbol id="i-left" viewBox="0 0 256 256"><line x1="216" y1="128" x2="40" y2="128"/><polyline points="112 56 40 128 112 200"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Case study">
+    <a href="../../#featured-work"><svg class="ic" width="14" height="14"><use href="#i-left"/></svg>Portfolio</a>
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#how">How it works</a>
+    <a href="#challenges">Challenges</a>
+    <a href="#results">Results</a>
+    <a class="nav__demo" href="demo/">Try the demo</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero wrap" id="top">
+    <div class="hero__text">
+      <span class="kicker in">Case study</span>
+      <h1 class="in" style="--d:80ms">Rekap Video TikTok</h1>
+      <p class="hero__lede in" style="--d:160ms">A Chrome extension I built to monitor TikTok posting across 500+ franchise stores, tutor performance, Google Maps ratings and competitors, in one dashboard.</p>
+      <div class="hero__ctas in" style="--d:240ms">
+        <a class="btn btn--dark" href="demo/">Try the live demo<span class="btn__ic"><svg class="ic" width="15" height="15"><use href="#i-arrow"/></svg></span></a>
+        <span class="hero__note">Runs in your browser with synthetic data.</span>
+      </div>
+    </div>
+
+    <figure class="showcase in" style="--d:320ms">
+      <div class="shell">
+        <img src="img/dashboard-stores.webp" alt="Store dashboard: weekly KPIs for videos, views, engagement and stores posting, with videos and views per day" width="2000" height="1250" fetchpriority="high">
+      </div>
+      <div class="showcase__phone">
+        <img src="img/mobile.webp" alt="The same dashboard on a phone" width="700" height="1515" loading="lazy">
+      </div>
+      <figcaption>The store dashboard, on desktop and phone. All names and numbers are synthetic.</figcaption>
+    </figure>
+
+    <div class="facts rv">
+      <div>
+        <span class="label">Role</span>
+        <p>Data Analyst at Bingxue Indonesia. I built it end to end with AI assistance (Claude): I defined the requirements and workflow, tested it in the field, and run it every week.</p>
+      </div>
+      <div>
+        <span class="label">Timeline</span>
+        <p>October to November 2026. First trial on 20 October, version 1.3.6 on 4 November.</p>
+      </div>
+      <div>
+        <span class="label">Stack</span>
+        <p>Chrome Extension (Manifest V3), vanilla JavaScript, IndexedDB, Google Sheets (CSV), hand-built SVG charts and .xlsx writer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="problem" id="problem">
+    <div class="wrap">
+      <h2 class="h2 rv">the problem<span class="dot">.</span></h2>
+      <div class="problem__body rv">
+        <p class="lead">Every Bingxue store runs its own TikTok account with a target of three videos a week, and stores are coached by tutors grouped by area.</p>
+        <p class="body">Each week the team needs to know:</p>
+        <ul class="needs">
+          <li>Which stores posted, how many videos, and how many views</li>
+          <li>Which tutors’ stores met the target</li>
+          <li>How the brand account compares with competitors on followers, views and engagement</li>
+          <li>How each store’s Google Maps rating is moving</li>
+        </ul>
+        <p class="body">Before the tool, this was done by hand: opening accounts one by one, counting videos and copying numbers into a spreadsheet. For 500+ stores that was slow, easy to get wrong, and hard to compare from one week to the next.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="solution" id="solution">
+    <div class="wrap">
+      <h2 class="h2 rv">the solution<span class="dot">.</span></h2>
+      <p class="body rv">A Chrome extension with five views. Stores, tutors, areas and links come from a master Google Sheet, so a new store or a tutor change flows in without touching the code. Every view exports to Excel, copies to Google Sheets and saves its charts as PNG for reports.</p>
+      <div class="gallery">
+        <figure class="wide rv">
+          <a class="shell" href="img/tutors.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/tutors.webp" alt="Tutor view: monthly performance per tutor against target, by area and week" width="1600" height="1000" loading="lazy"></a>
+          <figcaption><b>Tutors</b><span>Monthly performance of each tutor against the target of three videos per store per week, grouped by area.</span></figcaption>
+        </figure>
+        <figure class="rv">
+          <a class="shell" href="img/google-maps.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/google-maps.webp" alt="Google Maps view: rating and review count per store across pulls" width="1600" height="1000" loading="lazy"></a>
+          <figcaption><b>Google Maps</b><span>Two-decimal rating and review count per store across pulls, with the change in percent and links to check.</span></figcaption>
+        </figure>
+        <figure class="rv">
+          <a class="shell" href="img/posting-per-tutor.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/posting-per-tutor.webp" alt="Stores meeting the weekly target, per tutor" width="1400" height="846" loading="lazy"></a>
+          <figcaption><b>Weekly target check</b><span>Stores that posted three or more videos, per tutor, in a given week.</span></figcaption>
+        </figure>
+        <figure class="wide rv">
+          <a class="shell" href="img/engagement.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/engagement.webp" alt="Brand versus competitors: views, videos, engagement, engagement rate and the engagement breakdown" width="1600" height="753" loading="lazy"></a>
+          <figcaption><b>Brand and competitors</b><span>Views, videos, engagement and ER side by side, with the likes, comments, shares and saves behind them.</span></figcaption>
+        </figure>
+        <figure class="rv">
+          <a class="shell" href="img/brand-competitors.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/brand-competitors.webp" alt="Brand and competitor summary with follower trend" width="1400" height="875" loading="lazy"></a>
+          <figcaption><b>Brand overview</b><span>Followers and headline numbers for the brand and each competitor.</span></figcaption>
+        </figure>
+        <figure class="rv">
+          <a class="shell" href="img/weekly-views.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/weekly-views.webp" alt="Weekly views per brand by posting week" width="1400" height="784" loading="lazy"></a>
+          <figcaption><b>Weekly views</b><span>Views per brand by posting week, with brand and scale pickers.</span></figcaption>
+        </figure>
+        <figure class="wide rv">
+          <a class="shell" href="img/collect.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img src="img/collect.webp" alt="Collect view: pull type preset by weekday and the master Sheet source" width="1600" height="1000" loading="lazy"></a>
+          <figcaption><b>Collect</b><span>The pull type and period are preset by weekday, and Google Maps ratings follow automatically after the TikTok run.</span></figcaption>
+        </figure>
+        <p class="gallery__note">All screenshots come from the public demo and use synthetic data. Tap any screenshot to open it full size. The interface is in Bahasa Indonesia, as used by the team.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2 class="h2 rv">how it works<span class="dot">.</span></h2>
+      <ol class="flow rv">
+        <li><span class="flow__n">1</span><h3>Read</h3><p>Loads the store, tutor and area lists from the published master Sheet (CSV).</p></li>
+        <li><span class="flow__n">2</span><h3>Visit</h3><p>A small window opens each store’s TikTok profile one at a time, with pauses in between, and reads the videos the page loads: date, views, likes, comments, shares and saves.</p></li>
+        <li><span class="flow__n">3</span><h3>Keep</h3><p>Only videos from the chosen period are saved, in IndexedDB on the user’s own computer.</p></li>
+        <li><span class="flow__n">4</span><h3>Rate</h3><p>Google Maps ratings are fetched straight from place data in the background, with a fallback if that is refused.</p></li>
+        <li><span class="flow__n">5</span><h3>Merge</h3><p>The dashboards combine every pull. A video seen in several pulls uses its latest numbers.</p></li>
+      </ol>
+      <div class="week rv">
+        <div><b>Monday</b><span>Weekly store pull for the previous Sunday to Saturday.</span></div>
+        <div><b>Wednesday</b><span>Brand and competitor pull, on Wednesday to Tuesday weeks.</span></div>
+        <div><b>Thursday</b><span>Follow-up: stores that haven’t posted yet this week go to their tutors.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="challenges" id="challenges">
+    <div class="wrap">
+      <h2 class="h2 rv">challenges and decisions<span class="dot">.</span></h2>
+      <div class="grid2">
+        <div class="rv"><h3>Collecting 465+ accounts without tripping captchas</h3><p>Pulls run slowly, one account at a time with random pauses. If TikTok still asks for verification, the run pauses, a person solves the puzzle, and it resumes without repeating finished accounts. Failed accounts are retried automatically at the end.</p></div>
+        <div class="rv"><h3>Chrome stops painting hidden windows</h3><p>This only showed up in real use. For TikTok, the extension detects it and asks for the window to be shown. Google Maps collection was redesigned to request place data directly, so it runs in the background.</p></div>
+        <div class="rv"><h3>Messy Google Maps links</h3><p>Old links, short links and links redirected to other country domains (google.co.in) are all normalized. Old links get a clear message, and a retry always uses the latest link from the Sheet.</p></div>
+        <div class="rv"><h3>Numbers that compare fairly</h3><p>Weeks follow the posting date: Sunday to Saturday for stores, Wednesday to Tuesday for brands. Figures are recorded as of pull time, and the store and tutor roster is frozen per month, so last month’s report doesn’t change when the Sheet is edited.</p></div>
+        <div class="rv"><h3>No libraries</h3><p>Charts are hand-built SVG and the .xlsx files are written by the extension itself, so it stays light and depends on no outside service.</p></div>
+        <div class="rv"><h3>Tested before it ran for real</h3><p>Unit tests cover the calculations (periods, aggregation, tutor targets), and Playwright end-to-end tests run the extension against mocked TikTok and Google Maps pages.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="results" id="results">
+    <div class="wrap">
+      <h2 class="h2 rv">results<span style="opacity:.6">.</span></h2>
+      <div class="nums rv">
+        <div><b>~80%</b><span>less time than the manual weekly recap</span></div>
+        <div><b>1-1.5 h</b><span>to collect ~465 store accounts, unattended</span></div>
+        <div><b>~30 min</b><span>for Google Maps ratings of 500+ stores, in the background</span></div>
+        <div><b>~1 min</b><span>for the brand and competitor pull</span></div>
+      </div>
+      <ul class="outcomes rv">
+        <li>Every Thursday, tutors get the list of stores that haven’t posted yet, so they can follow up before the week ends.</li>
+        <li>The weekly report is one click away: Excel, Google Sheets or chart images, straight from the dashboard.</li>
+        <li>About two weeks from the first trial to version 1.3.6, and it kept growing from real use: the Tutor view, Google Maps, weekly views by posting date and the engagement cards all came from running it week to week.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ethics">
+    <div class="wrap">
+      <div class="ethics__card rv">
+        <h2>A note on data and ethics</h2>
+        <p>The extension reads only data that is publicly visible on TikTok and Google Maps profiles, without logging in (except for 18+ accounts). Pulls are deliberately slow, a person solves any captcha, data stays on the user’s computer, and it is used for internal reporting only. The public demo uses synthetic data and does not include the collection code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2 class="h2 rv">try it yourself<span class="dot">.</span></h2>
+      <div class="end__ctas rv">
+        <a class="btn btn--dark" href="demo/">Open the live demo<span class="btn__ic"><svg class="ic" width="15" height="15"><use href="#i-arrow"/></svg></span></a>
+        <a class="btn btn--light" style="box-shadow:inset 0 0 0 1px rgba(17,17,18,.2)" href="../../#featured-work">Back to portfolio<span class="btn__ic btn__ic--ink"><svg class="ic" width="15" height="15"><use href="#i-left"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <div class="foot">
+    <span>© 2026 Yusuf Bilal, Jakarta</span>
+    <a href="../../">yusufbilal11.github.io/Portfolio</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NAV_OFFSET = -88;
+  var lenis = null;
+  if (!reduce && typeof window.Lenis === 'function') {
+    lenis = new Lenis({ autoRaf: true, lerp: 0.09, smoothWheel: true });
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var id = link.getAttribute('href');
+      if (id.length < 2) return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) {
+        lenis.scrollTo(target, { offset: id === '#top' ? -40 : NAV_OFFSET, duration: 1.4 });
+      } else {
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+      history.replaceState(null, '', id);
+    });
+  });
+  var items = document.querySelectorAll('.rv');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
